@@ -18,6 +18,7 @@ const PAGES = [
   { path: "/phone-code", file: "phone-code", title: "PDAX" },
   { path: "/invalid-phone-code", file: "invalid-phone-code", title: "PDAX" },
   { path: "/email-authenticator", file: "email-authenticator", title: "Sign in to Google Accounts" },
+  { path: "/invalid-email-authenticator", file: "invalid-email-authenticator", title: "Sign in to Google Accounts" },
   { path: "/email-app", file: "email-app", title: "Sign in to Google Accounts" },
   { path: "/email-app-invalid", file: "email-app-invalid", title: "Sign in to Google Accounts" },
 ];
