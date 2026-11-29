@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<base target="_top" />
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign in to Google Accounts</title>
+<style>
+  :root { --blue:#1a73e8; --red:#d93025; --grey:#5f6368; --dark:#202124; --light-grey:#f6f7f8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; }
+  body { font-family:"Google Sans","Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; color:var(--dark); }
+
+  .container { width:100%; max-width:450px; padding:48px 40px 36px; text-align:center; }
+
+  .glogo { width:75px; height:75px; margin:0 auto 16px; display:block; }
+
+  .greeting { font-size:24px; font-weight:400; color:var(--dark); margin:0 0 10px; }
+
+  .acct { display:inline-flex; align-items:center; gap:8px; border:1px solid #dadce0; border-radius:999px; padding:5px 14px 5px 8px; font-size:14px; color:var(--grey); margin:0 auto 32px; cursor:default; }
+  .acct svg { width:20px; height:20px; flex-shrink:0; }
+  .acct .arrow { width:18px; height:18px; margin-left:2px; }
+
+  .phone-section { margin-bottom:24px; }
+  .phone-title { font-size:18px; font-weight:400; color:var(--dark); margin:0 0 12px; }
+  .phone-desc { font-size:14px; line-height:1.6; color:var(--grey); margin:0 0 8px; max-width:360px; margin-left:auto; margin-right:auto; }
+
+  .phone-icon { width:80px; height:120px; margin:0 auto 20px; position:relative; }
+  .phone-body { width:56px; height:100px; border:2.5px solid #dadce0; border-radius:10px; margin:0 auto; position:relative; background:#fff; }
+  .phone-screen { width:42px; height:60px; background:#fce8e6; border-radius:4px; position:absolute; top:14px; left:50%; transform:translateX(-50%); }
+  .phone-notch { width:20px; height:3px; background:#dadce0; border-radius:2px; position:absolute; top:6px; left:50%; transform:translateX(-50%); }
+  .phone-btn { width:14px; height:3px; background:#dadce0; border-radius:2px; position:absolute; bottom:6px; left:50%; transform:translateX(-50%); }
+  .phone-check { position:absolute; top:24px; left:50%; transform:translateX(-50%); }
+  .phone-check svg { width:28px; height:28px; }
+
+  .error-box { background:#fce8e6; border-radius:8px; padding:16px 20px; margin:0 0 24px; display:flex; align-items:flex-start; gap:12px; text-align:left; }
+  .error-box svg { width:22px; height:22px; flex-shrink:0; margin-top:1px; }
+  .error-box .error-text { font-size:14px; line-height:1.5; color:var(--red); }
+  .error-box .error-text strong { font-weight:600; }
+
+  .number-display { font-size:64px; font-weight:400; color:var(--red); margin:16px 0 24px; letter-spacing:4px; text-decoration:line-through; text-decoration-thickness:3px; }
+
+  .try-again { display:inline-flex; align-items:center; justify-content:center; padding:10px 24px; border:1px solid #dadce0; border-radius:6px; background:#fff; color:var(--blue); font-size:14px; font-weight:600; font-family:inherit; cursor:pointer; text-decoration:none; margin-bottom:16px; transition:background .15s, border-color .15s; }
+  .try-again:hover { background:#f6fafe; border-color:#1a73e8; }
+
+  .more-ways { color:var(--blue); font-size:14px; text-decoration:none; font-weight:500; display:block; }
+  .more-ways:hover { text-decoration:underline; }
+
+  .footer { position:fixed; bottom:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; padding:16px 32px; font-size:13px; color:var(--grey); border-top:1px solid #f0f1f3; background:#fff; }
+  .footer-left { display:flex; align-items:center; gap:4px; }
+  .footer-left select { border:none; background:none; color:var(--grey); font-size:13px; font-family:inherit; cursor:pointer; outline:none; appearance:none; -webkit-appearance:none; padding-right:16px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235f6368'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right center; }
+  .footer-right { display:flex; gap:24px; }
+  .footer-right a { color:var(--grey); text-decoration:none; font-size:13px; }
+  .footer-right a:hover { color:var(--dark); }
+
+  @media (max-width:500px) {
+    .container { padding:32px 24px 28px; }
+    .number-display { font-size:48px; }
+    .footer { padding:12px 16px; }
+    .error-box { padding:12px 14px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <svg class="glogo" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+
+    <h1 class="greeting" id="greeting">Hi Daniel</h1>
+
+    <div class="acct">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" stroke="#5f6368" stroke-width="1.5"/><path d="M12 12a3 3 0 100-6 3 3 0 000 6zm0 1.5c-3 0-5.5 1.6-5.5 3.8V18h11v-.7c0-2.2-2.5-3.8-5.5-3.8z" fill="#5f6368"/></svg>
+      <span id="acctEmail">daniel@link-42.com</span>
+      <svg class="arrow" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5" stroke="#5f6368" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="phone-section">
+      <div class="phone-icon">
+        <div class="phone-body">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-check">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 6L6 18M6 6l12 12" stroke="#d93025" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="phone-btn"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-box">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" fill="#d93025"/>
+      </svg>
+      <div class="error-text">
+        <strong>The code you tapped was incorrect.</strong><br>
+        The verification code was not accepted. Please try again or use a different sign-in method.
+      </div>
+    </div>
+
+    <div class="number-display" id="numberDisplay">90</div>
+
+    <a href="#" class="try-again" id="tryAgain">Try again</a>
+
+    <a href="#" class="more-ways">More ways to sign in</a>
+  </div>
+
+  <div class="footer">
+    <div class="footer-left">
+      <select>
+        <option>English (United States)</option>
+        <option>Português (Brasil)</option>
+      </select>
+    </div>
+    <div class="footer-right">
+      <a href="#">Help</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      /* Read code from query parameter */
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get('code');
+      if (code) {
+        document.getElementById('numberDisplay').textContent = code;
+      }
+
+      /* Read email & name from localStorage if available */
+      var email = '';
+      var name = '';
+      try {
+        email = (localStorage.getItem('pdax_login_email') || '').trim();
+        name = (localStorage.getItem('pdax_login_name') || '').trim();
+      } catch (e) {}
+      if (email) document.getElementById('acctEmail').textContent = email;
+      if (name) document.getElementById('greeting').textContent = 'Hi ' + name;
+    })();
+  </script>
+</body>
+</html>
