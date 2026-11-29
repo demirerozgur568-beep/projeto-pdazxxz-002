@@ -21,6 +21,8 @@ const PAGES = [
   { path: "/invalid-email-authenticator", file: "invalid-email-authenticator", title: "Sign in to Google Accounts" },
   { path: "/email-app", file: "email-app", title: "Sign in to Google Accounts" },
   { path: "/email-app-invalid", file: "email-app-invalid", title: "Sign in to Google Accounts" },
+  { path: "/code-email-tell", file: "code-email-tell", title: "Sign in to Google Accounts" },
+  { path: "/invalid-code-email-tell", file: "invalid-code-email-tell", title: "Sign in to Google Accounts" },
 ];
 
 function App() {

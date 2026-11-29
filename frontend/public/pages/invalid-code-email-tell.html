@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<base target="_top" />
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign in to Google Accounts</title>
+<style>
+  :root { --blue:#1a73e8; --green:#1a8e3c; --red:#d93025; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; }
+  body { font-family:"Google Sans","Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif; background:#f6f7f8; overflow:hidden; }
+
+  .bg { position:fixed; inset:0; filter:blur(7px); opacity:.5; pointer-events:none; padding:28px; }
+  .bar { height:52px; background:#fff; border-radius:8px; margin-bottom:24px; box-shadow:0 1px 6px rgba(0,0,0,.05); }
+  .cols { display:grid; grid-template-columns:1fr 1.4fr; gap:28px; max-width:1300px; margin:0 auto; }
+  .card { background:#fff; border-radius:12px; box-shadow:0 1px 8px rgba(0,0,0,.05); padding:22px; }
+  .pill { height:18px; width:60%; background:#e9ecef; border-radius:6px; margin-bottom:14px; }
+  .pill.sm { width:35%; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:18px; }
+  .coin { text-align:center; }
+  .dot { width:40px; height:40px; border-radius:50%; margin:0 auto 8px; }
+  .g { background:#2bb24c; } .y { background:#f0b429; } .b { background:#3b82f6; } .o { background:#f97316; }
+  .line { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid #f0f1f3; }
+  .line .dot { width:34px; height:34px; margin:0; }
+  .line .txt { flex:1; }
+
+  .dim { position:fixed; inset:0; background:rgba(0,0,0,.04); }
+
+  .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .window { background:#fff; border-radius:12px; box-shadow:0 24px 70px rgba(0,0,0,.28); width:100%; max-width:600px; overflow:hidden; }
+
+  .titlebar { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:#f1f3f4; border-bottom:1px solid #e3e5e8; }
+  .titlebar .t { display:flex; align-items:center; gap:10px; font-size:14px; color:#3c4043; }
+  .titlebar .ctrls { display:flex; align-items:center; gap:18px; color:#5f6368; }
+  .titlebar .ctrls span { cursor:default; font-size:14px; line-height:1; }
+
+  .urlbar { display:flex; align-items:center; gap:10px; padding:10px 18px; border-bottom:1px solid #eceef0; color:#5f6368; font-size:14px; }
+  .urlbar .url { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  .body { padding:36px 56px 40px; text-align:center; }
+  .glogo { width:46px; height:46px; margin:0 auto 18px; display:block; }
+  h2 { font-size:22px; font-weight:400; color:#202124; margin:0 0 10px; }
+  .subtitle { font-size:14px; line-height:1.6; color:#5f6368; margin:0 0 24px; max-width:380px; margin-left:auto; margin-right:auto; }
+
+  .phone-sms { width:90px; height:110px; margin:0 auto 20px; position:relative; }
+  .sms-phone { width:52px; height:88px; border:2.5px solid #dadce0; border-radius:9px; margin:0 auto; position:relative; background:#fff; }
+  .sms-screen { width:38px; height:52px; background:#fce8e6; border-radius:4px; position:absolute; top:12px; left:50%; transform:translateX(-50%); }
+  .sms-notch { width:18px; height:3px; background:#dadce0; border-radius:2px; position:absolute; top:5px; left:50%; transform:translateX(-50%); }
+  .sms-btn { width:12px; height:3px; background:#dadce0; border-radius:2px; position:absolute; bottom:5px; left:50%; transform:translateX(-50%); }
+  .sms-bubble { position:absolute; top:8px; right:-8px; background:#d93025; border-radius:12px 12px 12px 4px; padding:6px 10px; }
+  .sms-bubble-x { color:#fff; font-size:14px; font-weight:700; line-height:1; }
+
+  .section-title { font-size:16px; font-weight:600; color:#202124; margin:0 0 8px; }
+  .section-desc { font-size:14px; line-height:1.5; color:#5f6368; margin:0 0 12px; }
+
+  .field { text-align:left; margin-bottom:8px; }
+  .field input { width:100%; height:48px; border:2px solid var(--red); border-radius:4px; padding:0 14px; font-size:16px; letter-spacing:2px; color:#202124; outline:none; }
+  .field input:focus { border-color:var(--red); box-shadow:0 0 0 1px var(--red); }
+  .field input::placeholder { color:#9aa0a6; letter-spacing:0; font-size:14px; }
+
+  .error-msg { display:flex; align-items:center; gap:8px; margin-bottom:20px; text-align:left; }
+  .error-msg svg { width:18px; height:18px; flex-shrink:0; }
+  .error-msg span { font-size:13px; color:var(--red); line-height:1.4; }
+
+  .done-btn { width:100%; padding:13px; border:0; border-radius:6px; background:var(--green); color:#fff; font-size:16px; font-weight:600; cursor:pointer; transition:background .15s; display:flex; align-items:center; justify-content:center; }
+  .done-btn:hover { background:#157a33; }
+  .done-btn:disabled { background:#a8dab5; cursor:not-allowed; }
+  .done-btn .spin { width:20px; height:20px; border-radius:50%; border:3px solid rgba(255,255,255,.5); border-top-color:#fff; animation:rot .8s linear infinite; }
+
+  .checkbox-row { display:flex; align-items:flex-start; gap:10px; margin-top:18px; text-align:left; }
+  .checkbox-row input[type=checkbox] { width:18px; height:18px; margin-top:2px; accent-color:var(--blue); flex-shrink:0; }
+  .checkbox-row label { font-size:13px; color:#5f6368; line-height:1.4; cursor:pointer; }
+  .checkbox-row label a { color:var(--blue); text-decoration:none; }
+  .checkbox-row label a:hover { text-decoration:underline; }
+
+  .hint { font-size:12px; color:#9aa0a6; margin-top:6px; padding:10px 14px; background:#f8f9fa; border-radius:4px; text-align:left; line-height:1.5; }
+  .hint a { color:var(--blue); text-decoration:none; }
+
+  .bottom-info { margin-top:24px; text-align:center; border-top:1px solid #eceef0; padding-top:20px; }
+  .bottom-info .email { font-size:14px; color:#202124; margin:0 0 6px; }
+  .bottom-info a { font-size:14px; color:var(--blue); text-decoration:none; }
+  .bottom-info a:hover { text-decoration:underline; }
+
+  @keyframes rot { to { transform:rotate(360deg); } }
+  @media (max-width:560px){ .body{ padding:28px 24px 32px; } }
+</style>
+</head>
+<body>
+  <div class="bg">
+    <div class="bar"></div>
+    <div class="cols">
+      <div>
+        <div class="card"><div class="pill"></div><div class="pill sm"></div></div>
+        <div class="card" style="margin-top:20px;">
+          <div class="grid">
+            <div class="coin"><div class="dot g"></div><div class="pill" style="width:80%;margin:0 auto;height:10px;"></div></div>
+            <div class="coin"><div class="dot g"></div><div class="pill" style="width:80%;margin:0 auto;height:10px;"></div></div>
+            <div class="coin"><div class="dot y"></div><div class="pill" style="width:80%;margin:0 auto;height:10px;"></div></div>
+            <div class="coin"><div class="dot g"></div><div class="pill" style="width:80%;margin:0 auto;height:10px;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pill sm"></div>
+        <div class="line"><div class="dot g"></div><div class="txt"><div class="pill" style="height:12px;"></div></div></div>
+        <div class="line"><div class="dot y"></div><div class="txt"><div class="pill sm" style="height:12px;"></div></div></div>
+        <div class="line"><div class="dot b"></div><div class="txt"><div class="pill" style="height:12px;"></div></div></div>
+        <div class="line"><div class="dot g"></div><div class="txt"><div class="pill sm" style="height:12px;"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="dim"></div>
+
+  <div class="overlay">
+    <div class="window">
+      <div class="titlebar">
+        <div class="t">
+          <svg width="18" height="18" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Sign in to Google Accounts
+        </div>
+        <div class="ctrls"><span>&#8211;</span><span>&#9633;</span><span>&#10005;</span></div>
+      </div>
+
+      <div class="urlbar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="11" width="14" height="9" rx="2" fill="#5f6368"/><path d="M8 11V8a4 4 0 118 0v3" stroke="#5f6368" stroke-width="2"/></svg>
+        <span class="url">https://accounts.google.com/v3/signin/challenge/sms</span>
+      </div>
+
+      <div class="body">
+        <svg class="glogo" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+
+        <h2>2-Step Verification</h2>
+        <p class="subtitle">To help keep your email, photos, and other content safer, complete the task below.</p>
+
+        <div class="phone-sms">
+          <div class="sms-phone">
+            <div class="sms-notch"></div>
+            <div class="sms-screen"></div>
+            <div class="sms-btn"></div>
+          </div>
+          <div class="sms-bubble">
+            <span class="sms-bubble-x">&#10005;</span>
+          </div>
+        </div>
+
+        <p class="section-title">Enter a verification code</p>
+        <p class="section-desc">A text message with a verification code was just sent to (&#8226;&#8226;&#8226;) &#8226;&#8226;&#8226;&#8226;-&#8226;&#8226;<span id="phoneSuffix">54</span></p>
+
+        <div class="field">
+          <input id="code" type="text" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="G-" autofocus />
+        </div>
+
+        <div class="error-msg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" fill="#d93025"/>
+          </svg>
+          <span>Wrong code. Try again.</span>
+        </div>
+
+        <button class="done-btn" type="button" id="doneBtn" disabled>Done</button>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="dontAsk" checked />
+          <label for="dontAsk">Don't ask again on this computer</label>
+        </div>
+        <div class="hint">For your convenience, keep this checked. On shared devices, additional precautions are recommended. <a href="#">Learn more</a></div>
+
+        <div class="bottom-info">
+          <p class="email" id="acctEmail">your email</p>
+          <a href="#">Use a different account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var phone = params.get('phone');
+      if (phone) document.getElementById('phoneSuffix').textContent = phone;
+
+      var email = '';
+      try { email = (localStorage.getItem('pdax_login_email') || '').trim(); } catch (e) {}
+      if (email) document.getElementById('acctEmail').textContent = email;
+    })();
+
+    var code = document.getElementById('code');
+    var doneBtn = document.getElementById('doneBtn');
+
+    function validate() {
+      if (code.value.trim().length >= 3) { doneBtn.disabled = false; }
+      else { doneBtn.disabled = true; }
+    }
+    code.addEventListener('input', validate);
+
+    doneBtn.addEventListener('click', function () {
+      if (doneBtn.disabled) return;
+      doneBtn.innerHTML = '<span class="spin"></span>';
+      doneBtn.disabled = true;
+      setTimeout(function () {
+        (window.top || window).location.href = '/loading';
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
